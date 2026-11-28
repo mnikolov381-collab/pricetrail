@@ -1,0 +1,36 @@
+# fly.toml app configuration file generated for pricetrail on 2026-11-27T20:37:47+02:00
+#
+# See https://docs.fly.io/reference/configuration for information about how to use this file.
+#
+
+app = 'pricetrail'
+primary_region = 'fra'
+
+[build]
+
+[env]
+  PORT = '3000'
+  SCOPES = 'read_products,write_products'
+  SHOPIFY_API_KEY = '879b33cc3c09f36c2c1e953288f5be8b'
+  SHOPIFY_APP_URL = 'https://pricetrail.fly.dev'
+  DATABASE_URL = 'file:/data/dev.sqlite'
+
+[processes]
+  app = 'node ./dbsetup.js npm run docker-start'
+
+[mounts]
+  source = 'data'
+  destination = '/data'
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = 'stop'
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ['app']
+
+[[vm]]
+  memory = '1gb'
+  cpu_kind = 'shared'
+  cpus = 1

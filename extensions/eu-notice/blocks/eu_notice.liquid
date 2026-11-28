@@ -1,0 +1,102 @@
+<div class="eupg" style="
+  background-color: {{ block.settings.bg_color }};
+  color: {{ block.settings.text_color }};
+  padding: {{ block.settings.padding }}px;
+  border-radius: 8px;
+  border-left: 4px solid {{ block.settings.accent_color }};
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  font-family: inherit;
+">
+  {%- for v in product.variants -%}
+    {%- assign low = v.metafields.eu_compliance.lowest_price.value -%}
+    {%- if low -%}
+      {%- assign lc = low | times: 100 | round -%}
+      {%- if lc > v.price -%}
+        <p class="eupg-p" data-v="{{ v.id }}" hidden style="margin: 0 0 12px 0; font-weight: 600; font-size: 15px; color: {{ block.settings.accent_color }};">
+          {{ block.settings.label }} <strong>{{ lc | money }}</strong>
+        </p>
+      {%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+
+  {%- if block.settings.show_gpsr and shop.metafields.eu_compliance.manufacturer.value != blank -%}
+    <div class="eupg-g" style="margin: 0; font-size: 13px;">
+      <p style="margin: 0 0 6px 0;">
+        <strong style="color: {{ block.settings.text_color }};">Manufacturer:</strong> 
+        <span style="opacity: 0.9;">{{ shop.metafields.eu_compliance.manufacturer.value | escape | newline_to_br }}</span>
+      </p>
+      <p style="margin: 0;">
+        <strong style="color: {{ block.settings.text_color }};">EU responsible person:</strong> 
+        <span style="opacity: 0.9;">{{ shop.metafields.eu_compliance.eu_rep.value | escape | newline_to_br }}</span>
+      </p>
+    </div>
+  {%- endif -%}
+</div>
+
+<script>
+(()=>{
+  const s = document.currentScript.previousElementSibling;
+  const f = "{{ product.selected_or_first_available_variant.id }}";
+  const t = () => {
+    const id = new URLSearchParams(location.search).get("variant") || f;
+    s.querySelectorAll(".eupg-p").forEach(e => e.hidden = e.dataset.v !== id);
+  };
+  t();
+  setInterval(t, 500);
+})();
+</script>
+
+{% schema %}
+{
+  "name": "EU notice",
+  "target": "section",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { 
+      "type": "text", 
+      "id": "label", 
+      "label": "Price notice text", 
+      "default": "Lowest price in the last 30 days:" 
+    },
+    { 
+      "type": "checkbox", 
+      "id": "show_gpsr", 
+      "label": "Show manufacturer / EU responsible person", 
+      "default": true 
+    },
+    {
+      "type": "header",
+      "content": "Design Settings"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#f8f9fa"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent Color (Price & Border)",
+      "default": "#008060"
+    },
+    {
+      "type": "range",
+      "id": "padding",
+      "label": "Padding (px)",
+      "min": 10,
+      "max": 40,
+      "step": 2,
+      "default": 16
+    }
+  ]
+}
+{% endschema %}
